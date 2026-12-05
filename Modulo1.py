@@ -8,6 +8,9 @@ Formato esperado del archivo (.txt o .csv), separado por comas:
 
 - Cada proceso válido se guarda como diccionario:
     {"id": int, "TA": int, "TI": int, "TAM": int}
+
+  Además lleva "tiempo_rest", "tiempo_fin", "tiempo_listo" y "estado". "tiempo_listo"
+  es el clock en que el proceso ingresa a la cola de Listos (lo anota el módulo 7).
 """
 
 import os
@@ -127,6 +130,7 @@ def leer_archivo(ruta):
                     "TAM": tam,             #Cada proceso se crea ya con tiempo_rest, tiempo_fin y estado. Para tener mejor contol de los procesos.
                     "tiempo_rest": ti,
                     "tiempo_fin": None,
+                    "tiempo_listo": None,   # clock en que ingresa a Listos; las estadísticas parten de acá
                     "estado": ESTADO_PENDIENTE,
                 }
             )

@@ -194,13 +194,22 @@ def registrar_llegada(sistema):
 def admitir_procesos(sistema):
     """Admite procesos al sistema. Intenta paras los procesos suspendido y nuevos a la memoria 
     con la politica Best-Fit"""
-    return admision_suspendidos_y_nuevos_best_fit(
+    resultados = admision_suspendidos_y_nuevos_best_fit(
         sistema["suspendidos"],
         sistema["nuevos"],
         sistema["listos"],
         sistema["memoria"],
         sistema["en_cpu"],
     )
+
+    # Se anota el clock en que cada proceso ingresa a la cola de Listos (solo la
+    # primera vez: si la CPU se lo quita por SRTF, vuelve a Listos por el módulo 3
+    # y no pasa por acá). Las estadísticas del módulo 6 parten de este instante.
+    for proceso, destino in resultados:
+        if destino == ESTADO_LISTO:
+            proceso["tiempo_listo"] = sistema["reloj"]
+
+    return resultados
 
 
 def planificar_cpu(sistema):

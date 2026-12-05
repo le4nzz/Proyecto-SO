@@ -6,12 +6,13 @@ al terminar el último proceso.
 
 Recibe 'cola_terminados' (lista de diccionarios, la que va llenando el módulo 4).
 Cada proceso debe traer:
-    "TA":          tiempo de arribo
+    "tiempo_listo": clock en el que el proceso ingresó a la cola de Listos (lo guarda
+                   el módulo 7). Se usa en lugar del TA del archivo.
     "TI":          tiempo de irrupción
     "tiempo_fin":  clock en el que terminó (lo guarda el módulo 4. El módulo 1
                    lo crea en None)
 
-    tiempo_retorno = tiempo_fin - TA
+    tiempo_retorno = tiempo_fin - tiempo_listo
     tiempo_espera  = tiempo_retorno - TI
     rendimiento    = procesos terminados / tiempo total de la simulación
 
@@ -29,7 +30,7 @@ def calcular_estadisticas(cola_terminados):
     Requiere que la lista no esté vacía (lo controla mostrar_informe_final).
     """
     for p in cola_terminados:
-        p["tiempo_retorno"] = p["tiempo_fin"] - p["TA"]
+        p["tiempo_retorno"] = p["tiempo_fin"] - p["tiempo_listo"]
         p["tiempo_espera"] = p["tiempo_retorno"] - p["TI"]
 
     cantidad = len(cola_terminados)
