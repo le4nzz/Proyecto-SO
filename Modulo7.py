@@ -10,7 +10,7 @@ import math
 import os
 import textwrap
 from Modulo1 import admitir_nuevos, cargar_procesos
-from Modulo2 import crear_memoria
+from Modulo2 import calcular_fragmentacion_externa, crear_memoria
 from Modulo3 import ejecutar_tick_cpu, srtf_seleccionar_proceso
 from Modulo4 import verificar_terminado
 from Modulo5 import admision_suspendidos_y_nuevos_best_fit, contar_procesos_activos
@@ -24,6 +24,7 @@ from constantes import (
     EXTENSIONES_VALIDAS,
     MAX_LINEAS_ARCHIVO,
     MAX_PROCESOS,
+    MAX_PROCESOS_ACTIVOS,
     TAM_MEMORIA_USUARIO,
 )
 
@@ -168,6 +169,7 @@ def crear_sistema(procesos):
         "suspendidos": [],
         "terminados": [],
         "memoria": crear_memoria(),
+        "frag_externa": 0,  # acumulado en K de toda la simulación
     }
 
 
@@ -194,6 +196,10 @@ def registrar_llegada(sistema):
 def admitir_procesos(sistema):
     """Admite procesos al sistema. Intenta paras los procesos suspendido y nuevos a la memoria 
     con la politica Best-Fit"""
+    # Se mira antes de admitir: si ya hay 5 activos (solo es posible cuando el evento
+    # es una llegada sin finalización), nadie puede solicitar memoria.
+    activos_antes = contar_procesos_activos(sistema["listos"], sistema["suspendidos"], sistema["en_cpu"])
+
     resultados = admision_suspendidos_y_nuevos_best_fit(
         sistema["suspendidos"],
         sistema["nuevos"],
@@ -208,6 +214,12 @@ def admitir_procesos(sistema):
     for proceso, destino in resultados:
         if destino == ESTADO_LISTO:
             proceso["tiempo_listo"] = sistema["reloj"]
+
+    # La fragmentación se suma solo si en este evento hubo lugar para una solicitud.
+    # Se mide después de la admisión, así no se cuenta el espacio que otro proceso
+    # pudo aprovechar.
+    if activos_antes < MAX_PROCESOS_ACTIVOS:
+        sistema["frag_externa"] += calcular_fragmentacion_externa(sistema["memoria"], sistema["suspendidos"])
 
     return resultados
 
@@ -267,7 +279,7 @@ def ejecutar_simulador(archivo_elegido):
             planificar_cpu(sistema)
             mostrar_evento_y_esperar(sistema, se_mostro, "Termina")
 
-    mostrar_informe_final(sistema["terminados"])
+    mostrar_informe_final(sistema["terminados"], sistema["frag_externa"])
     esperar_enter("\nFIN del simulador, Enter para volver al menu")
 
 

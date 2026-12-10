@@ -41,11 +41,12 @@ def calcular_estadisticas(cola_terminados):
     return promedio_retorno, promedio_espera, cantidad / tiempo_total, tiempo_total
 
 
-def mostrar_informe_final(cola_terminados):
+def mostrar_informe_final(cola_terminados, frag_externa):
     """
     Imprime el informe: una tabla con el retorno y la espera de cada proceso
     (en el orden en que terminaron), los promedios, el rendimiento del sistema,
-    la cantidad de procesos finalizados y el tiempo total de simulación.
+    la cantidad de procesos finalizados, el tiempo total de simulación y la
+    fragmentación externa acumulada (en K).
     """
     if not cola_terminados:
         print("No hay procesos terminados para mostrar estadísticas.")
@@ -78,3 +79,4 @@ def mostrar_informe_final(cola_terminados):
     print(f"Rendimiento del sistema: {rendimiento:.2f}")
     print(f"Cantidad de procesos finalizados {len(cola_terminados)}")
     print(f"Tiempo total de simulación {tiempo_total} s")
+    print(f"Fragmentación externa acumulada: {frag_externa} K")

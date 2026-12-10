@@ -15,6 +15,7 @@ Funciones del módulo:
     crear_memoria()          -> arma la memoria inicial (SO + zona de usuario)
     buscar_mejor_particion() -> elige la partición libre más ajustada (Best-Fit)
     asignar_best_fit()       -> ubica un proceso en memoria y parte la partición
+    calcular_fragmentacion_externa() -> espacio libre desperdiciado en un evento
 
 Quien libera la memoria y fusiona particiones libres contiguas es el módulo 4.
 
@@ -37,7 +38,10 @@ def crear_memoria():
         {"inicio": 0, "tamanio": TAM_MEMORIA_SO, "libre": False, "id_proc": "SO"},
         {"inicio": TAM_MEMORIA_SO, "tamanio": TAM_MEMORIA_USUARIO, "libre": True, "id_proc": None},
     ]
-
+    """ Si quiero que sea mas real como una memoria tuve que hacer 
+        {"inicio": 0, "tamanio": TAM_MEMORIA_SO-1, "libre": False, "id_proc": "SO"},
+        {"inicio": TAM_MEMORIA_SO-1, "tamanio": TAM_MEMORIA_USUARIO, "libre": True, "id_proc": None},
+    """
 
 def buscar_mejor_particion(memoria, tam):
     """
@@ -108,3 +112,23 @@ def asignar_best_fit(memoria, proceso):
         memoria.insert(indice + 1, resto)
 
     return True
+
+
+def calcular_fragmentacion_externa(memoria, cola_suspendidos):
+    """
+    Devuelve la fragmentación externa (en K) que hay en este momento.
+
+    Se debe llamar después de la admisión Best-Fit, cuando ya se recorrieron
+    las colas: los procesos que siguen en Suspendidos no entran en ningún hueco.
+    Si al menos uno de ellos entraría en la suma de todos los huecos libres,
+    hay fragmentación externa y se devuelve esa suma. Si no, devuelve 0.
+
+    Los procesos que siguen en Nuevos no se consideran: esperan por el límite
+    de procesos activos y no por falta de memoria contigua.
+    """
+    total_libre = sum(p["tamanio"] for p in memoria if p["libre"])
+
+    if any(proc["TAM"] <= total_libre for proc in cola_suspendidos):
+        return total_libre
+
+    return 0
